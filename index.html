@@ -270,17 +270,18 @@ button:focus-visible{outline:2px solid #ffe14d;outline-offset:2px}
 /* chart stage */
 .gridpanel{display:flex;flex-direction:column;align-items:center;padding:12px 14px;position:relative;transition:border-color .15s,box-shadow .15s}
 .gridpanel.editing{border-color:#f5b041;box-shadow:0 0 0 2px rgba(245,176,65,.35)}
-.chead{display:flex;align-items:flex-start;gap:10px;width:100%;margin-bottom:8px}
-.ctitle{flex:1;min-width:0}
-#headline{margin:0;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;width:100%;margin-bottom:8px;height:auto;overflow:visible}
+#headline{grid-column:1;grid-row:1;margin:0;min-width:0;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;white-space:normal;overflow:visible}
 .hsep{color:#5f6b82;font-weight:400}
 .hp-s{display:none}
 @media (max-width:640px){.hp-s{display:inline}}
 .hspot{color:#fff}
 .hgame{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:6px;vertical-align:2px;background:#1e3a70;color:#cfe0ff}
 .hgame.mtt{background:#5a2a0c;color:#ffd7b8}
-.subline{font-size:13px;color:#b3bccb;margin-top:3px;line-height:1.4}
-.cact{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.subline{grid-column:1 / -1;grid-row:2;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;margin-top:0;font-size:13px;color:#b3bccb;line-height:1.4;white-space:normal;overflow:visible;height:auto}
+.subline > #source-pill{flex:0 0 auto;max-width:none}
+.subline > #subline{width:100%;white-space:normal;overflow:visible}
+.cact{grid-column:2;grid-row:1;display:flex;align-items:center;gap:8px;flex-shrink:0}
 .chip{border:1px solid #3a465c;background:var(--bg2);color:#c9d0dc;border-radius:999px;padding:0 12px;min-height:32px;font-size:12.5px;font-weight:600}
 .chip:hover{color:#fff;border-color:#55637d}
 .popwrap{position:relative}
@@ -293,7 +294,8 @@ button:focus-visible{outline:2px solid #ffe14d;outline-offset:2px}
 .ebadge{font-weight:800;color:#ffd27a;font-size:13px}
 .editbar .brushes{gap:5px}
 .brush{min-height:32px;padding:0 10px}
-.grid13.main{max-width:none;width:min(100%,calc(100dvh - 232px))}
+.gridwrap,#legend,#cell-info{width:min(100%,640px);max-width:640px}
+.grid13.main{width:100%;max-width:none}
 .gridwrap{position:relative}
 .nodata{position:absolute;left:8%;right:8%;top:18%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px 14px;background:rgba(14,18,26,.92);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .nodata[hidden]{display:none!important}
@@ -361,7 +363,7 @@ details.fold > summary:focus-visible{outline:2px solid var(--accent);outline-off
 .grid13.mini{max-width:100%}
 #tr-chart-fold{margin-top:10px}
 #tr-chart-fold .fold-body{display:flex;flex-direction:column;align-items:center}
-#tr-grid{width:min(100%,calc(100dvh - 590px));min-width:180px}
+#tr-grid{width:min(100%,640px);min-width:0}
 #tr-grid .cell{font-size:clamp(8px,1vw,11px)}
 .recent span{font-size:12px}
 
@@ -396,7 +398,7 @@ footer{display:none}
 /* ---------- tablet ---------- */
 @media (max-width:980px){
   :root{--ctrl:290px}
-  .grid13.main{width:min(100%,calc(100dvh - 232px))}
+  .grid13.main{width:100%}
 }
 @media (max-width:900px){
   .rlayout{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -404,7 +406,7 @@ footer{display:none}
   .eqin,.player,.prow{min-width:0;max-width:100%}
   .stage{order:2}.ctrl{display:contents}
   .setup{order:0}.sitpanel{order:1}.stage{order:2}.side{order:3}
-  .grid13.main{width:min(100%,calc(100dvh - 410px))}
+  .grid13.main{width:100%}
 }
 
 /* ---------- phone ---------- */
@@ -440,13 +442,13 @@ footer{display:none}
   .chead{margin-bottom:6px;gap:6px}
   #headline{font-size:15px}
   .hgame{font-size:10.5px;padding:1px 6px}
-  .subline{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subline{font-size:12px}
   .cact{gap:6px}
   .chip{padding:0 9px;min-height:36px}
   .chip .lgtxt{display:none}
   #edit-toggle{min-height:36px;padding:0 10px}
-  .grid13.main{width:min(100%,calc(100dvh - 410px))}
-  .grid13{gap:1px}.grid13 .cell{border-radius:2px;font-size:clamp(8px,2.5vw,11.5px)}
+  .grid13.main{width:100%}
+  .grid13{gap:1px}.grid13 .cell{border-radius:2px}
   .legend{font-size:11.5px;gap:2px 6px;margin-top:6px}
   .legend .lg-mix{display:none}
   .lg-tot{padding-left:8px}
@@ -559,16 +561,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .seats-btns button.active{box-shadow:0 0 0 1.5px rgba(159,192,255,.9)}
   .seats-btns.vill button.active{box-shadow:0 0 0 1.5px rgba(255,180,150,.9)}
   /* chart: edge to edge */
-  .gridpanel{padding:4px 0 0;border:0;background:transparent;border-radius:0}
+  .gridpanel{padding:4px 2px 0;border:0;background:transparent;border-radius:0}
   .gridpanel.editing{box-shadow:none;outline:2px solid #f5b041;outline-offset:1px;border-radius:6px}
-  .chead{margin-bottom:4px;gap:4px;padding:0 2px;align-items:center}
-  #headline{font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ctitle{min-width:0;flex:1}
-  .subline{font-size:11px;margin-top:1px;line-height:1.25}
+  .chead{margin-bottom:4px;column-gap:6px;row-gap:2px;padding:2px 2px 0;align-items:center}
+  #headline{font-size:15px;line-height:1.25}
+  .subline{font-size:12.5px;line-height:1.35}
   .chip,#edit-toggle{min-height:30px;min-width:30px;padding:0 8px;font-size:13px}
   .pill.edited{font-size:10.5px;padding:1px 6px}
   .grid13{gap:1px}
-  .grid13.main{width:100%;max-width:none}
+  .gridwrap,#legend,#cell-info{width:100%;max-width:none}
   .grid13 .cell{border-radius:2px;letter-spacing:-.05em}
   .editbar{gap:4px;padding:4px;margin-bottom:4px;font-size:12px}
   .editbar .brush{min-height:28px;padding:0 7px;font-size:12px}
@@ -636,13 +637,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:640px) and (max-height:760px){ #results .ci,#results .cinote{display:none} }
 @media (max-width:640px) and (max-height:760px){ main{padding-bottom:2px} #results table.t td,#results table.t th{padding-top:2px;padding-bottom:2px} }
 
-/* ===== v6: locked matrix size, fixed seat buttons, smooth slider ===== */
-/* fixed-height lines around the grid, so the grid size can be computed once */
-.chead{height:46px;overflow:hidden;align-items:center}
-#headline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.subline{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
-.subline > #source-pill{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.subline > #subline{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== v6: seat buttons and slider. The chart header grows with its text. ===== */
+.chead{height:auto;overflow:visible;align-items:center}
+#headline{white-space:normal;overflow:visible;text-overflow:unset}
+.subline{white-space:normal;overflow:visible;height:auto}
+.subline > #source-pill{flex:0 0 auto;max-width:none;overflow:visible;text-overflow:unset}
+.subline > #subline{width:100%;overflow:visible;text-overflow:unset;white-space:normal}
 .editbar{box-sizing:border-box;height:46px;margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
 .editbar::-webkit-scrollbar{display:none}
 .editbar > *,.editbar .brushes{flex:0 0 auto}
@@ -658,7 +658,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .seats-btns button{min-height:0;height:100%;padding:0 2px;white-space:nowrap;overflow:hidden}
 .seats-btns button.long{font-size:12px;letter-spacing:-.02em}
 .seats-btns.ghost{display:grid}
-.ghosttxt{grid-column:1/-1;align-self:center;font-size:12px;color:#6c7890;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghosttxt{grid-column:1/-1;align-self:center;font-size:12px;color:#6c7890;font-style:italic;white-space:normal;overflow:visible;line-height:1.3;padding:2px 0}
 @media (max-width:900px){
   .seats-btns{grid-template-columns:repeat(8,minmax(0,1fr));min-height:0;flex:1}
   #trsitbar .seats-btns{grid-template-columns:repeat(10,minmax(0,1fr));min-height:0}
@@ -675,7 +675,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #legend.has-mdf .mdf-v .lg-lbl::before{display:inline;font-size:10.5px}
 }
 @media (max-width:640px){
-  .chead{height:32px}
+  .chead{height:auto}
   .editbar{height:32px;margin-bottom:4px;padding:2px 4px}
   .editbar .brush,.editbar .btn{min-height:26px;height:26px}
   .editbar select{padding:2px 4px}
@@ -690,6 +690,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #cell-info *{line-height:16px}
   #cell-info .ik{font-size:13px}
   .seats-btns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:28px;gap:2px;flex:1 1 auto;min-width:0}
+  .seats-btns.ghost{grid-auto-rows:minmax(28px,auto)}
   #trsitbar .seats-btns{grid-template-columns:repeat(10,minmax(0,1fr))}
   .seats-btns button{flex:none;height:28px;min-height:28px;padding:0;font-size:11px;letter-spacing:-.03em}
   .seats-btns button.long{font-size:9.5px;letter-spacing:-.04em}
@@ -712,8 +713,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   /* claw back the height the always-reserved opener row costs */
   .rlayout{gap:4px}
   .sitpanel{padding:2px 4px}
-  #chart-view.gridpanel{padding-top:2px}
-  .chead{height:30px;margin-bottom:3px}
+  #chart-view.gridpanel{padding-top:4px}
+  .chead{height:auto;margin-bottom:4px}
   .editbar{height:30px;margin-bottom:3px}
 }
 @media (max-width:640px){
@@ -1091,13 +1092,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="stage">
         <div id="chart-view" class="panel gridpanel">
           <div class="chead">
-            <div class="ctitle"><h1 id="headline"></h1><div class="subline"><span class="pill src-solved" id="source-pill">Solved (our model)</span> <span id="subline"></span></div></div>
+            <h1 id="headline"></h1>
             <div class="cact">
               <span class="pill edited" id="edited-pill" hidden>Edited</span>
               <span class="popwrap"><button class="chip" id="info-btn" aria-expanded="false" aria-controls="info-pop">&#9432;<span class="lgtxt"> Approximate</span></button>
                 <div class="pop" id="info-pop" role="dialog" hidden></div></span>
               <button class="btn" id="edit-toggle">&#9998; Edit</button>
             </div>
+            <div class="subline"><span class="pill src-solved" id="source-pill">Solved (our model)</span><span id="subline"></span></div>
           </div>
           <div class="editbar" id="edit-tools" hidden>
             <span class="ebadge">&#9998; Editing</span>
@@ -4391,49 +4393,23 @@ self.onmessage = function (e) {
     const d = cont - target;
     return Math.abs(d) <= 0.015 ? ['at', 'at MDF'] : d < 0 ? ['under', 'under MDF'] : ['over', 'over MDF'];
   }
-  // Chart grid size is LOCKED: worked out once from the viewport, for the worst-case layout (the seat and
-  // opener rows always take their full fixed height, header/legend/info lines are fixed height, edit bar
-  // replaces the header). Changing players, stack, game, Open/vs Open, hero or opener never resizes it.
-  // It is only recomputed on a real resize: a width change or a large height change (orientation), so the
-  // iOS toolbar showing/hiding does not make it jump.
-  let gridPx = 0, gridVW = 0, gridVH = 0;
-  function fitGrid(force) {
-    const g = $('#grid'), panel = $('#chart-view');
+  // The matrix fills its card (capped at 640px on wide screens). Width comes from CSS,
+  // so the iOS toolbar showing or hiding does not resize it.
+  function fitGrid() {
+    const g = $('#grid');
     if (!g) return;
-    if (gridPx && !force) { g.style.width = gridPx + 'px'; return; }
-    if (panel.hidden || ui.tab === 'equity' || !panel.offsetWidth) { gridPx = 0; return; }
-    const main = $('main'), pb = parseFloat(getComputedStyle(main).paddingBottom) || 0;
-    const oneCol = getComputedStyle($('.rlayout')).gridTemplateColumns.trim().split(/\s+/).length < 2;
-    const gr = g.getBoundingClientRect();
-    let top = gr.top + window.scrollY, below;
-    // an expanded mobile setup sheet only pushes the chart down; measure as if it were collapsed
-    const sb = $('#setup-body');
-    if (oneCol && ui.setupOpen && sb && sb.offsetHeight) top -= sb.getBoundingClientRect().height;
-    if (oneCol) {
-      // below the grid: legend + info line, then one row of collapsed folds
-      const info = $('#cell-info').getBoundingClientRect(), pnl = panel.getBoundingClientRect();
-      const pnlPad = pnl.bottom - info.bottom;
-      const sum = $('.side details > summary'), gap = parseFloat(getComputedStyle($('.rlayout')).rowGap) || 0;
-      below = (info.bottom - gr.bottom) + pnlPad + (sum ? sum.getBoundingClientRect().height + 2 + gap : 0);
-    } else below = panel.getBoundingClientRect().bottom - gr.bottom;
-    const avail = window.innerHeight - top - below - pb - 4;
-    const pw = g.parentElement.clientWidth - (parseFloat(getComputedStyle(g.parentElement).paddingLeft) || 0) * 2;
-    gridPx = Math.floor(Math.max(oneCol ? 250 : 320, Math.min(pw, avail)));
-    gridVW = window.innerWidth; gridVH = window.innerHeight;
-    g.style.width = gridPx + 'px';
+    g.style.width = '100%';
+    sizeGridFont(g);
   }
   // trainer chart: on two-column layouts size the grid to the height left under the felt
   function fitTrGrid() {
     const g = $('#tr-grid'), f = $('#tr-chart-fold');
     if (!g || !f || !f.open || !g.firstChild || $('#train-view').hidden) return;
     const oneCol = getComputedStyle($('.rlayout')).gridTemplateColumns.trim().split(/\s+/).length < 2;
-    if (oneCol) { g.style.width = ''; return; }
-    const main = $('main'), pb = parseFloat(getComputedStyle(main).paddingBottom) || 0;
-    const fb = f.querySelector('.fold-body') || g.parentElement, padB = parseFloat(getComputedStyle(fb).paddingBottom) || 0;
-    const gr = g.getBoundingClientRect();
-    const avail = window.innerHeight - (gr.top + window.scrollY) - padB - 2 - pb - 4;
+    if (oneCol) { g.style.width = '100%'; sizeGridFont(g); return; }
     const pw = g.parentElement.clientWidth;
-    g.style.width = Math.floor(Math.max(180, Math.min(pw, 560, avail))) + 'px';
+    g.style.width = Math.floor(Math.max(180, Math.min(pw, 640))) + 'px';
+    sizeGridFont(g);
   }
   $('#tr-chart-fold').addEventListener('toggle', () => fitTrGrid());
   // trainer: on wide layouts the hole cards sit on the right, above the chart; on one-column layouts they stay on the felt
@@ -4449,8 +4425,7 @@ self.onmessage = function (e) {
   window.addEventListener('resize', () => {
     clearTimeout(fitGrid._t);
     fitGrid._t = setTimeout(() => {
-      const real = !gridPx || window.innerWidth !== gridVW || Math.abs(window.innerHeight - gridVH) > 120;
-      if (real) fitGrid(true);
+      fitGrid();
       fitTrGrid();
     }, 150);
   });
