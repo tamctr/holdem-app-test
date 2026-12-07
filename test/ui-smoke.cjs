@@ -403,14 +403,31 @@ const vs50 = await page.evaluate(() => ({
 }));
 expect(vs50.gto && vs50.pill === 'GTO Wizard reference (NL50, General)' && /50bb/.test(vs50.head) && !/showing the heuristic/i.test(vs50.note), '50 vs library ' + JSON.stringify(vs50));
 await page.click('#cfg-n [data-n="5"]');
-await page.waitForFunction(() => /showing the heuristic/i.test(document.querySelector('#srcbar-note').textContent));
+await page.waitForSelector('#nodata:not([hidden])');
 const noLib = await page.evaluate(() => ({
   gto: document.querySelector('#cfg-chartmode [data-cmode="gto"]').classList.contains('active'),
   pill: document.querySelector('#source-pill').textContent,
-  note: document.querySelector('#srcbar-note').textContent
+  why: document.querySelector('#nodata-why').textContent,
+  legend: document.querySelector('#legend').textContent,
+  stats: document.querySelector('#stats').textContent,
+  heur: document.querySelector('#nodata-heur').textContent
 }));
-expect(noLib.gto && noLib.pill === 'Heuristic' && /showing the heuristic/i.test(noLib.note), '5-handed fallback ' + JSON.stringify(noLib));
+expect(noLib.gto && noLib.pill === 'No data' && /5 players/.test(noLib.why), '5-handed no data ' + JSON.stringify(noLib));
+expect(!/\d/.test(noLib.legend) && !noLib.stats.trim() && /heuristic/i.test(noLib.heur), 'no data hides frequencies ' + JSON.stringify(noLib));
+await page.click('#cfg-n [data-n="9"]');
+await page.waitForFunction(() => /100bb only/.test(document.querySelector('#nodata-why').textContent || ''));
+const far = await page.$eval('#nodata-why', el => el.textContent);
+expect(/50bb/.test(far) && /100bb only/.test(far), '9-max 50bb is outside 25% ' + far);
+await page.$eval('#cfg-ticks .tk[data-s="80"]', el => el.click());
+await page.waitForFunction(() => /9-max/.test(document.querySelector('#source-pill').textContent));
+const near = await page.evaluate(() => ({
+  pill: document.querySelector('#source-pill').textContent,
+  hint: document.querySelector('#cfg-libdepth').textContent,
+  hidden: document.querySelector('#nodata').hidden
+}));
+expect(/9-max/.test(near.pill) && near.hidden && /100bb/.test(near.hint), '9-max 80bb still uses 100bb ' + JSON.stringify(near));
 await page.click('#cfg-n [data-n="6"]');
+await page.$eval('#cfg-ticks .tk[data-s="100"]', el => el.click());
 
 await page.click('#sit-slot [data-type="rfi"]');
 await page.click('#sitbar [data-hero="BTN"]');

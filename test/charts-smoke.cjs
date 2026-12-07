@@ -62,15 +62,20 @@ const fs = require('fs');
   expect(/%/.test(st.info), 'tap info ' + st.info);
   await mobile.page.screenshot({ path: '/opt/cursor/artifacts/cash-solved-mobile.png', fullPage: true });
 
-  await mobile.page.click('#sit-slot button[data-type="vj"]');
-  await mobile.page.waitForFunction(() => /all-in/i.test(document.querySelector('#headline').textContent));
-  await mobile.page.click('#grid .cell[data-key="KK"]');
+  await mobile.page.click('#setup-sum');
+  await mobile.page.click('#cfg-n [data-n="5"]');
+  await mobile.page.waitForSelector('#nodata:not([hidden])');
   st = await chartState(mobile.page);
-  expect(/all-in/i.test(st.headline), 'jam chart ' + st.headline);
-  expect(/Call/.test(st.legend) && /Fold/.test(st.legend), 'jam legend ' + st.legend);
-  expect(st.source === 'Solved (our model)', 'jam source ' + st.source);
-  expect(/KK/.test(st.info) && /%/.test(st.info), 'jam hand ' + st.info);
-  await mobile.page.screenshot({ path: '/opt/cursor/artifacts/cash-jam-mobile.png', fullPage: true });
+  expect(st.source === 'No data', '5-player source ' + st.source);
+  expect(st.cells === 169, 'blank grid still has 169 cells');
+  expect(!/\d%/.test(st.legend), 'no data legend ' + st.legend);
+  const why = await mobile.page.$eval('#nodata-why', el => el.textContent);
+  expect(/5 players/.test(why), '5-player reason ' + why);
+  await mobile.page.click('#nodata-heur');
+  await mobile.page.waitForFunction(() => document.querySelector('#source-pill').textContent === 'Heuristic');
+  await mobile.page.click('#cfg-chartmode [data-cmode="gto"]');
+  await mobile.page.click('#cfg-n [data-n="6"]');
+  await mobile.page.waitForFunction(() => /NL50/.test(document.querySelector('#source-pill').textContent));
 
   await mobile.page.click('#cfg-g button[data-g="mtt"]');
   await mobile.page.waitForFunction(() => /MTT 8-max/.test(document.querySelector('#source-pill').textContent));
