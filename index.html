@@ -956,7 +956,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .srcbar-import:hover{color:#9ec1ff}
 .libbar{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
 .libbar[hidden]{display:none!important}
-.librow{display:flex;gap:4px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.librow{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.librow .libinfo{margin-left:auto;flex:0 0 auto;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.libhelp h3{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9aa6bb}
+.libhelp h3:first-child{margin-top:0}
+.libhelp p{margin:0 0 8px;font-size:14px;line-height:1.45;color:#d7deea}
 .librow::-webkit-scrollbar{display:none}
 .librow .seg{flex:0 0 auto}
 .librow .seg button{white-space:nowrap}
@@ -3777,6 +3781,7 @@ self.onmessage = function (e) {
       html += '<div class="seg">' + segBtns(pools.map(p => [p, p === 'General' ? 'General' : 'Simple']), v.pool, 'pool') + '</div>';
       html += '<div class="seg">' + segBtns(rakes.map(r => [r, r === 'cEV' ? 'cEV' : 'Live']), v.rake, 'rake') + '</div>';
       html += '<div class="seg">' + segBtns([['1', 'Cold', 'With cold calls'], ['0', 'None', 'No cold calls']], v.cold ? '1' : '0', 'cold') + '</div>';
+      html += '<button type="button" class="chip libinfo" id="lib-info" aria-label="What these options mean">&#9432;</button>';
       html += '</div>';
       html += '<div class="librow" aria-label="Opening size"><div class="seg">' + segBtns(opens.map(o => [o, o + 'x']), String(v.open), 'open') + '</div></div>';
     }
@@ -4010,8 +4015,39 @@ self.onmessage = function (e) {
     else return;
     cfgChanged();
   });
+  function openLibInfo() {
+    openModal(
+      '<h2>What these buttons mean</h2>' +
+      '<div class="libhelp">' +
+      '<h3>Format</h3>' +
+      '<p><b>6-max</b> is 6 players. It loads the NL50 General library, the one with several bet sizes. Depths in that file run from 20bb to 200bb.</p>' +
+      '<p><b>HU</b> is heads-up, 2 players, NL500. The depth picks the file: Complex for 20–150bb, Simple for 200–500bb. There is no General/Simple button for heads-up.</p>' +
+      '<p><b>9-max</b> is 9 players, NL50, and only 100bb.</p>' +
+      '<p><b>8-max</b> is 8 players, a full ring (Crown and APT tables are 8-handed). These are the app’s 8-max live libraries. The rows under this button choose which file. They are not a named Crown or APT solve.</p>' +
+      '<p><b>MTT</b> is the tournament library: 8-max, chip EV only, with a 1bb big-blind ante. It is not ICM. Depths are 15, 20, 25, 30, 40, 50, 60 and 100bb. 100bb has the wider tree; the shorter depths are partial.</p>' +
+      '<h3>General / Simple</h3>' +
+      '<p>Shown only for 8-max. <b>General</b> is the Cash8mLiveGeneral pool. <b>Simple</b> is Cash8mLiveSimple. In this library, General usually has the open and someone facing that open. Simple is the open only.</p>' +
+      '<p>The files do not say that General uses more bet sizes than Simple. Both 8-max pools are stored as single-size opens. “Fewer sizes” is how heads-up Simple differs from Complex, and that choice follows the depth, not these buttons.</p>' +
+      '<h3>Live / cEV</h3>' +
+      '<p>This is the rake tag on the 8-max file name. <b>cEV</b> (the id says 8mcEV) is chip EV: no rake. <b>Live</b> (8mLIVE) is the live-tagged set. The charts do not record a live rake percent, so the exact take is not in the app.</p>' +
+      '<h3>Cold / None</h3>' +
+      '<p><b>Cold</b> means the library is tagged “with cold calls”. <b>None</b> means it is not. A cold call here is flat-calling an open instead of 3-betting or folding. It is not a straddle, an ante, or a limp. The code never uses those words for this switch.</p>' +
+      '<p>The tag is mechanical. An 8-max id is marked Cold when the builder treats it as “2x-coldcalls”, which it does if the id contains R2 or cEV. So every cEV chart is Cold, and Live 2x and 2.5x are Cold. Live 3x, 4x, 5x and 7x are None.</p>' +
+      '<h3>2x … 7x</h3>' +
+      '<p>The opening raise, in big blinds. <b>3x</b> opens to 3bb. At $2/$5 that is an open to $15. The row lists only sizes that exist in the 8-max library: 2, 2.5, 3, 4, 5 and 7.</p>' +
+      '<h3>Depth</h3>' +
+      '<p><b>100bb</b> is the effective stack, 100 big blinds. The buttons are the depths that file actually has. Most 8-max mixes are 100bb only. cEV 2x also has 150, 175, 200, 250 and 300. 6-max runs 20–200. Heads-up runs 20–150 and 200–500. 9-max is 100bb. MTT is 15 through 100, as listed above.</p>' +
+      '<h3>Greyed-out buttons</h3>' +
+      '<p>None of these are greyed out. General, Simple, Live, cEV, Cold and None appear only after you pick 8-max. Other formats hide those rows. If you tap a mix that is not its own file, the button stays pressable. The app loads the closest library and says “That 8-max mix is not in the library. Showing the closest chart.”</p>' +
+      '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn primary" id="lib-info-done">Done</button></div>'
+    );
+    const done = document.getElementById('lib-info-done');
+    if (done) done.onclick = closeModal;
+  }
   $('#libbar').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'lib-info') { openLibInfo(); return; }
     if (b.dataset.fmt === 'mtt') { ui.lib.fmt = 'mtt'; ui.lib.node = ''; }
     else if (b.dataset.fmt) { ui.lib.fmt = ''; ui.n = +b.dataset.fmt; ui.lib.node = ''; }
     else if (b.dataset.depth) {
