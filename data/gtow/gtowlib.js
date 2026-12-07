@@ -398,6 +398,27 @@
     return 'heuristic';
   }
 
+  // A stack may use a library depth when the gap is at most this share of
+  // the larger of the two. Past it, Charts shows No data instead of a far chart.
+  var DEPTH_GAP = 0.25;
+  function nearestDepth(depths, stack) {
+    var best = depths[0];
+    for (var i = 1; i < depths.length; i++) {
+      if (Math.abs(depths[i] - stack) < Math.abs(best - stack)) best = depths[i];
+    }
+    return best;
+  }
+  function depthGap(stack, depth) {
+    var hi = Math.max(+stack, +depth);
+    if (!(hi > 0)) return Infinity;
+    return Math.abs(+stack - +depth) / hi;
+  }
+  function depthWithin(stack, depths, maxGap) {
+    if (!depths || !depths.length) return false;
+    var gap = maxGap == null ? DEPTH_GAP : +maxGap;
+    return depthGap(stack, nearestDepth(depths, stack)) <= gap + 1e-12;
+  }
+
   function comboOverall(spot) {
     var acts = ['fold', 'call', 'raise', 'raise2', 'raise3', 'allin'];
     var tot = emptyActs();
@@ -433,6 +454,10 @@
     caveat: caveat,
     scenario: scenario,
     pickSource: pickSource,
+    DEPTH_GAP: DEPTH_GAP,
+    nearestDepth: nearestDepth,
+    depthGap: depthGap,
+    depthWithin: depthWithin,
     comboOverall: comboOverall,
     combos: combos,
     trimSize: trimSize,

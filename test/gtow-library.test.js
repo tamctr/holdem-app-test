@@ -37,6 +37,25 @@ check('index covers the whole hand-read library', () => {
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'gtow', 'README.md')));
 });
 
+check('a stack uses a library depth only within 25%', () => {
+  assert.equal(G.DEPTH_GAP, 0.25);
+  assert.equal(G.nearestDepth([100], 80), 100);
+  assert.equal(G.depthWithin(80, [100]), true);
+  assert.equal(G.depthWithin(75, [100]), true);
+  assert.equal(G.depthWithin(70, [100]), false);
+  assert.equal(G.depthWithin(50, [100]), false);
+  assert.equal(G.depthWithin(125, [100]), true);
+  assert.equal(G.depthWithin(150, [100]), false);
+  const six = [20, 40, 50, 75, 100, 150, 200];
+  assert.equal(G.depthWithin(60, six), true);
+  assert.equal(G.depthWithin(250, six), true);
+  assert.equal(G.depthWithin(300, six), false);
+  const mtt = [15, 20, 25, 30, 40, 50, 60, 100];
+  assert.equal(G.depthWithin(5, mtt), false);
+  assert.equal(G.depthWithin(12, mtt), true);
+  assert.equal(G.depthWithin(25, mtt), true);
+});
+
 check('source order is import, then GTO Wizard, then solved, then heuristic', () => {
   assert.equal(G.pickSource(true, true, true), 'imported');
   assert.equal(G.pickSource(false, true, true), 'reference');
