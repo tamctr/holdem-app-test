@@ -270,7 +270,7 @@ const gtoBar = await page.evaluate(() => {
 });
 expect(gtoBar.gto && gtoBar.heurOff, 'default is GTO ' + JSON.stringify(gtoBar));
 expect(gtoBar.pill === 'GTO Wizard reference (NL50, General)', 'gto pill ' + gtoBar.pill);
-expect(/GTO Wizard reference/.test(gtoBar.note) && /replaces our model/.test(gtoBar.note), 'gto note ' + gtoBar.note);
+expect(/Hand-read from the matrix/.test(gtoBar.note) && /replaces our model/.test(gtoBar.note), 'gto note ' + gtoBar.note);
 expect(/Raise 2\.5bb/.test(gtoBar.legend), 'btn 100 size ' + gtoBar.legend);
 expect(gtoBar.importShown, 'import link missing in GTO mode');
 expect(gtoBar.belowHeader, 'switch is not under the header');
@@ -320,13 +320,16 @@ expect(kept, 'heuristic choice did not survive reload');
 await page.click('#cfg-chartmode [data-cmode="gto"]');
 await page.waitForFunction(() => document.querySelector('#source-pill').textContent === 'GTO Wizard reference (NL50, General)');
 await page.click('#cfg-g button[data-g="mtt"]');
-await page.waitForFunction(() => document.querySelector('#source-pill').textContent === 'Heuristic');
-const fallback = await page.evaluate(() => ({
+await page.waitForFunction(() => /MTT 8-max/.test(document.querySelector('#source-pill').textContent));
+const mttLib = await page.evaluate(() => ({
   gtoOn: document.querySelector('#cfg-chartmode [data-cmode="gto"]').classList.contains('active'),
   pill: document.querySelector('#source-pill').textContent,
-  note: document.querySelector('#srcbar-note').textContent
+  note: document.querySelector('#srcbar-note').textContent,
+  fmt: document.querySelectorAll('#libbar [data-fmt]').length,
+  depth: document.querySelectorAll('#libbar [data-depth]').length
 }));
-expect(fallback.gtoOn && fallback.pill === 'Heuristic' && /showing the heuristic/i.test(fallback.note), 'mtt fallback ' + JSON.stringify(fallback));
+expect(mttLib.gtoOn && /MTT 8-max/.test(mttLib.pill) && !/showing the heuristic/i.test(mttLib.note), 'mtt gto library ' + JSON.stringify(mttLib));
+expect(mttLib.fmt === 0 && mttLib.depth === 0, 'format and depth chips are gone');
 
 await page.click('#cfg-g button[data-g="cash"]');
 await page.waitForFunction(() => document.querySelector('#source-pill').textContent === 'GTO Wizard reference (NL50, General)');
@@ -351,12 +354,12 @@ const bb75 = await page.evaluate(() => ({
 }));
 expect(bb75.gto && /75bb/.test(bb75.head) && bb75.pill === 'GTO Wizard reference (NL50, General)', '75bb rfi ' + JSON.stringify(bb75));
 expect(/replaces our model/.test(bb75.note), '75 note ' + bb75.note);
-expect(/Raise 2\.5bb/.test(bb75.legend), '75 btn size ' + bb75.legend);
+expect(/Raise ~?2\.5bb/.test(bb75.legend), '75 btn size ' + bb75.legend);
 expect(bb75.scroll, '75bb overflow');
 await page.click('#sitbar [data-hero="UTG"]');
 await page.waitForFunction(() => /UTG open/.test(document.querySelector('#headline').textContent));
 const utg75 = await page.$eval('#legend', el => el.textContent);
-expect(/Raise 2bb/.test(utg75), '75 utg size ' + utg75);
+expect(/Raise ~?2bb/.test(utg75), '75 utg size ' + utg75);
 await page.click('#sitbar [data-hero="SB"]');
 await page.waitForFunction(() => /SB open/.test(document.querySelector('#headline').textContent));
 const sb75 = await page.evaluate(() => ({
@@ -366,7 +369,7 @@ const sb75 = await page.evaluate(() => ({
 }));
 expect(/Limp/.test(sb75.legend) && /Raise/.test(sb75.legend), '75 sb legend ' + sb75.legend);
 expect(sb75.limp > 10, '75 sb limp colour ' + sb75.limp);
-expect(/assumed 3bb/.test(sb75.note), '75 sb size note ' + sb75.note);
+expect(/shown as 3bb/.test(sb75.note), '75 sb size note ' + sb75.note);
 
 await pickStack(50);
 await page.click('#sit-slot [data-type="rfi"]');
@@ -391,14 +394,23 @@ await page.screenshot({ path: '/opt/cursor/artifacts/charts-gto-sb-50bb-mobile.p
 
 await setSetup(true);
 await page.click('#sit-slot [data-type="vs"]');
-await page.waitForFunction(() => /showing the heuristic/i.test(document.querySelector('#srcbar-note').textContent));
+await page.waitForFunction(() => /50bb/.test(document.querySelector('#headline').textContent) && /vs /.test(document.querySelector('#headline').textContent));
 const vs50 = await page.evaluate(() => ({
   gto: document.querySelector('#cfg-chartmode [data-cmode="gto"]').classList.contains('active'),
   pill: document.querySelector('#source-pill').textContent,
   note: document.querySelector('#srcbar-note').textContent,
   head: document.querySelector('#headline').textContent
 }));
-expect(vs50.gto && vs50.pill === 'Heuristic' && /50bb/.test(vs50.head) && /showing the heuristic/i.test(vs50.note), '50 vs fallback ' + JSON.stringify(vs50));
+expect(vs50.gto && vs50.pill === 'GTO Wizard reference (NL50, General)' && /50bb/.test(vs50.head) && !/showing the heuristic/i.test(vs50.note), '50 vs library ' + JSON.stringify(vs50));
+await page.click('#cfg-n [data-n="5"]');
+await page.waitForFunction(() => /showing the heuristic/i.test(document.querySelector('#srcbar-note').textContent));
+const noLib = await page.evaluate(() => ({
+  gto: document.querySelector('#cfg-chartmode [data-cmode="gto"]').classList.contains('active'),
+  pill: document.querySelector('#source-pill').textContent,
+  note: document.querySelector('#srcbar-note').textContent
+}));
+expect(noLib.gto && noLib.pill === 'Heuristic' && /showing the heuristic/i.test(noLib.note), '5-handed fallback ' + JSON.stringify(noLib));
+await page.click('#cfg-n [data-n="6"]');
 
 await page.click('#sit-slot [data-type="rfi"]');
 await page.click('#sitbar [data-hero="BTN"]');

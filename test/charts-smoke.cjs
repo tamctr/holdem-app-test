@@ -73,9 +73,9 @@ const fs = require('fs');
   await mobile.page.screenshot({ path: '/opt/cursor/artifacts/cash-jam-mobile.png', fullPage: true });
 
   await mobile.page.click('#cfg-g button[data-g="mtt"]');
-  await mobile.page.waitForFunction(() => document.querySelector('#source-pill').textContent === 'Heuristic');
+  await mobile.page.waitForFunction(() => /MTT 8-max/.test(document.querySelector('#source-pill').textContent));
   st = await chartState(mobile.page);
-  expect(st.source === 'Heuristic', 'mtt source ' + st.source);
+  expect(/MTT 8-max/.test(st.source), 'mtt source ' + st.source);
   expect(st.cells === 169, 'mtt cells');
   expect(st.scroll <= st.client + 1, 'mtt overflow ' + st.scroll);
 
